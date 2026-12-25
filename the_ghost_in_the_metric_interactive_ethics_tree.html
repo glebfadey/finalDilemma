@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Ghost in the Metric — IT Ethics Decision Tree</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              950: '#0a0f1d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0a0f1d;
+      color: #f8fafc;
+      background-image: radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08), transparent 40%),
+                        radial-gradient(circle at 85% 85%, rgba(225, 29, 72, 0.06), transparent 40%);
+    }
+    .node-transition {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .tree-node {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tree-node:hover rect {
+      filter: brightness(1.15);
+    }
+    .meter-bar {
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-blue-600 flex items-center justify-center shadow-lg shadow-rose-500/20 shrink-0">
+          <i class="fa-solid fa-code-branch text-white text-sm"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-display font-bold text-base sm:text-lg text-slate-100 leading-tight truncate">
+            The Ghost in the Metric
+          </h1>
+          <p class="text-xs text-slate-400 font-mono truncate">
+            IT Ethics Decision Tree • FinTech Analytics Case
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="toggleMapBtn" class="lg:hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-2 transition">
+          <i class="fa-solid fa-sitemap"></i>
+          <span class="hidden sm:inline">Tree Map</span>
+        </button>
+        <button id="backBtn" class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 text-xs font-medium flex items-center gap-1.5 transition border border-slate-700/60">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span class="hidden sm:inline">Back</span>
+        </button>
+        <button id="restartBtn" class="px-3 py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-medium flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">Restart</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Active Node & Narrative (7 cols on desktop) -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Breadcrumb Path -->
+      <nav aria-label="Decision path" class="flex items-center flex-wrap gap-2 text-xs font-mono text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl px-4 py-2.5">
+        <i class="fa-solid fa-route text-blue-400 mr-1"></i>
+        <div id="breadcrumbs" class="flex items-center flex-wrap gap-2"></div>
+      </nav>
+
+      <!-- Active Node Card -->
+      <div id="nodeCard" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/40 relative overflow-hidden node-transition">
+        <!-- Subtle Top Accent Line -->
+        <div id="nodeAccent" class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-rose-500"></div>
+
+        <!-- Node Metadata Badge -->
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
+          <span id="nodeBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30">
+            <i class="fa-solid fa-circle-dot"></i>
+            <span>START NODE</span>
+          </span>
+          <span id="nodeTag" class="text-xs font-mono text-slate-500">
+            48h before Board Meeting
+          </span>
+        </div>
+
+        <!-- Title & Narrative -->
+        <h2 id="nodeTitle" class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight mb-4"></h2>
+        <p id="nodeDescription" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6"></p>
+
+        <!-- Key Metric Callout (contextual) -->
+        <div id="nodeCallout" class="hidden mb-6 rounded-xl bg-slate-950/70 border border-slate-800 p-4 flex items-start gap-3">
+          <div id="calloutIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"></div>
+          <div class="text-xs sm:text-sm text-slate-300 leading-relaxed" id="calloutText"></div>
+        </div>
+
+        <!-- Choices Container -->
+        <div id="choicesContainer" class="flex flex-col gap-3"></div>
+
+        <!-- Ending Summary & ACM Code Reference -->
+        <div id="endingPanel" class="hidden mt-6 space-y-4">
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-5">
+            <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">
+              <i class="fa-solid fa-scale-balanced"></i>
+              <span>ACM Code of Ethics Mapping</span>
+            </div>
+            <p id="acmRef" class="text-sm font-semibold text-white mb-1"></p>
+            <p id="acmNote" class="text-xs sm:text-sm text-slate-400 leading-relaxed"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button id="endingExploreBtn" class="flex-1 px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shadow-lg shadow-blue-600/20">
+              <i class="fa-solid fa-code-branch"></i>
+              <span>Try Another Branch</span>
+            </button>
+            <button id="endingBackBtn" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium flex items-center justify-center gap-2 transition border border-slate-700">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Previous Choice</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stakeholder Impact Meters -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-sm text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-gauge-high text-blue-400"></i>
+            <span>Stakeholder &amp; Career Impact Meters</span>
+          </h3>
+          <span class="text-xs font-mono text-slate-500">Live Simulation</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <!-- Trust -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Stakeholder Trust</span>
+              <span id="trustVal" class="font-mono font-semibold text-blue-400">50%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="trustBar" class="meter-bar h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Ethics / Integrity -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Ethics &amp; Integrity</span>
+              <span id="ethicsVal" class="font-mono font-semibold text-emerald-400">50%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="ethicsBar" class="meter-bar h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Career Risk -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Career Risk</span>
+              <span id="riskVal" class="font-mono font-semibold text-rose-400">30%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="riskBar" class="meter-bar h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full" style="width: 30%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Interactive SVG Decision Tree Map (5 cols on desktop) -->
+    <aside id="treeSidebar" class="hidden lg:flex lg:col-span-5 flex-col gap-4 sticky top-24">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl shadow-black/40">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-display font-bold text-sm text-white flex items-center gap-2">
+              <i class="fa-solid fa-sitemap text-rose-400"></i>
+              <span>Interactive Decision Tree</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Click any node to jump directly and explore outcomes.</p>
+          </div>
+          <span id="visitedCount" class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            1 / 10
+          </span>
+        </div>
+
+        <!-- SVG Tree Canvas -->
+        <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2 overflow-x-auto">
+          <svg id="treeSvg" viewBox="0 0 460 500" class="w-full h-auto min-w-[360px] select-none" aria-label="Decision Tree Map">
+            <!-- Connecting edges drawn by JS -->
+            <g id="treeEdges"></g>
+            <!-- Nodes drawn by JS -->
+            <g id="treeNodes"></g>
+          </svg>
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-blue-500 border border-blue-300"></span>
+            <span>Active Node</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-slate-700 border border-slate-500"></span>
+            <span>Visited</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/40 border border-emerald-400"></span>
+            <span>Best Ending</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-rose-500/40 border border-rose-400"></span>
+            <span>High Breach</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Scenario Brief -->
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-xs text-slate-400 leading-relaxed">
+        <p class="font-semibold text-slate-200 mb-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-info text-blue-400"></i>
+          <span>Context Snapshot</span>
+        </p>
+        <p>
+          As <span class="text-slate-200 font-medium">Lead Data Engineer</span> at a Series B fintech/logistics startup, you found a double-counting bug inflating MAU retention by <span class="text-rose-400 font-mono font-semibold">+14%</span> over the past 4 months.
+        </p>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Mobile Tree Map Modal -->
+  <div id="mobileMapModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm p-4 flex items-center justify-center lg:hidden">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-display font-bold text-sm text-white flex items-center gap-2">
+          <i class="fa-solid fa-sitemap text-rose-400"></i>
+          <span>Decision Tree Map</span>
+        </h3>
+        <button id="closeMobileMapBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-auto">
+        <svg id="treeSvgMobile" viewBox="0 0 460 500" class="w-full h-auto select-none">
+          <g id="treeEdgesMobile"></g>
+          <g id="treeNodesMobile"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Scenario Graph -->
+  <script>
+    /**
+     * Complete branching decision-tree data model.
+     * Every node has coordinates for the SVG map, narrative text,
+     * stakeholder impact meters, and either choices or ending metadata.
+     */
+    const TREE_DATA = {
+      start: {
+        id: 'start',
+        shortLabel: 'Discovery',
+        badge: 'START NODE • THE DISCOVERY',
+        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        tag: 'T-48h before Board Meeting',
+        accent: 'from-blue-500 via-indigo-500 to-rose-500',
+        title: 'The Ghost in the Metric',
+        description:
+          'You are the Lead Data Engineer at a fast-growing fintech/logistics startup. Right before a major quarterly board meeting and Series B funding round, you discover a subtle bug in the production analytics pipeline: it has been double-counting a subset of user retention events for the past 4 months, inflating the reported Monthly Active Users (MAU) retention rate by ~14%. Fixing it silently now will look like a sudden 14% drop to executives and investors. Disclosing it before the meeting could stall the funding round and trigger layoffs.',
+        callout: {
+          icon: 'fa-solid fa-triangle-exclamation text-rose-400',
+          bg: 'bg-rose-500/10',
+          text: '<strong>Data Anomaly:</strong> Event ID deduplication failed on retry webhooks since Q3. Reported retention: <span class="font-mono text-rose-300">78.4%</span> vs. Actual retention: <span class="font-mono text-emerald-300">64.4%</span>.'
+        },
+        meters: { trust: 50, ethics: 50, risk: 30 },
+        mapPos: { x: 230, y: 45 },
+        choices: [
+          {
+            label: 'Choice A',
+            title: 'Report immediately to the CTO / VP of Engineering',
+            desc: 'Escalate straight up your chain of command before touching production.',
+            target: 'A',
+            icon: 'fa-solid fa-user-tie'
+          },
+          {
+            label: 'Choice B',
+            title: 'Quietly patch the pipeline without mentioning the past 4 months',
+            desc: 'Ensure future data is accurate right away while hoping to buy time.',
+            target: 'B',
+            icon: 'fa-solid fa-screwdriver-wrench'
+          },
+          {
+            label: 'Choice C',
+            title: 'Consult a trusted senior colleague or ethics/legal counsel',
+            desc: 'Seek confidential guidance on fiduciary duty before deciding your next move.',
+            target: 'C',
+            icon: 'fa-solid fa-scale-balanced'
+          }
+        ]
+      },
+
+      // BRANCH A
+      A: {
+        id: 'A',
+        shortLabel: 'Branch A: CTO',
+        badge: 'BRANCH A • ESCALATED TO CTO',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        tag: 'T-36h before Board Meeting',
+        accent: 'from-amber-500 to-rose-500',
+        title: 'Behind Closed Doors',
+        description:
+          'You walk the CTO through the SQL query and webhook logs. They turn pale, pause for a long moment, and close the laptop lid. "Look," they say quietly, "our Series B closes next Friday. If we drop a retrospective restatement on the board right now, we lose the term sheet and 40 people lose their jobs. Hold off on the restatement until after the funding closes."',
+        callout: {
+          icon: 'fa-solid fa-comment-dots text-amber-400',
+          bg: 'bg-amber-500/10',
+          text: '<strong>Executive Pressure:</strong> The CTO isn\'t asking you to delete the logs—only to stay silent for <em>seven days</em> while investors wire the Series B funds.'
+        },
+        meters: { trust: 55, ethics: 55, risk: 55 },
+        mapPos: { x: 80, y: 175 },
+        parent: 'start',
+        choices: [
+          {
+            label: 'Path A1',
+            title: 'Refuse and escalate directly to the CEO / Audit Committee',
+            desc: 'Bypass the CTO to prevent investors from signing a deal based on inflated metrics.',
+            target: 'A1',
+            icon: 'fa-solid fa-bullhorn'
+          },
+          {
+            label: 'Path A2',
+            title: 'Compromise: document the bug in writing via email, then wait a week',
+            desc: 'Create a paper trail to protect yourself legally while keeping quiet until closing.',
+            target: 'A2',
+            icon: 'fa-solid fa-file-signature'
+          }
+        ]
+      },
+
+      // ENDING A1
+      A1: {
+        id: 'A1',
+        shortLabel: 'A1: Whistleblower',
+        badge: 'ENDING A1 • WHISTLEBLOWER',
+        badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        tag: 'High Integrity • Uncertain Security',
+        accent: 'from-cyan-500 to-blue-500',
+        endingType: 'good-ish',
+        title: 'Whistleblower',
+        description:
+          'You send a factual, non-accusatory memo directly to the CEO and the Board Audit Committee with reproducible queries. The Series B closing is paused for three weeks while external auditors verify the true cohort retention. The investors appreciate the honesty and eventually close at a slightly lower valuation. However, your relationship with the CTO is severely fractured, leaving your future at the company uncertain.',
+        acmRef: 'ACM Code of Ethics 1.3 (Be honest and trustworthy) & 2.5 (Give comprehensive and thorough evaluations)',
+        acmNote:
+          'You upheld your duty to stakeholders and refused to let materially false metrics mislead investors. While professionally risky, bypassing a conflicted manager protected the public and the firm from fraud liability.',
+        meters: { trust: 80, ethics: 95, risk: 85 },
+        mapPos: { x: 48, y: 345 },
+        parent: 'A'
+      },
+
+      // ENDING A2
+      A2: {
+        id: 'A2',
+        shortLabel: 'A2: Paper Trail',
+        badge: 'ENDING A2 • COMPLICIT DELAY',
+        badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+        tag: 'Mixed Outcome • Ethical Compromise',
+        accent: 'from-orange-500 to-amber-500',
+        endingType: 'neutral',
+        title: 'Paper Trail / Complicit Delay',
+        description:
+          'You send a carefully worded email to the CTO summarizing the bug and wait until the week after funding closes. When the restatement finally drops, investors are furious about the timing. Your email shields you from direct firing, but both the legal team and new board members view you as complicit in withholding material facts during due diligence.',
+        acmRef: 'ACM Code of Ethics 1.2 (Avoid harm) & 1.3 (Be honest and trustworthy)',
+        acmNote:
+          'A "CYA" email protects personal liability temporarily, but knowingly delaying the correction of material misstatements during a fundraising event violates transparency principles.',
+        meters: { trust: 30, ethics: 35, risk: 65 },
+        mapPos: { x: 122, y: 425 },
+        parent: 'A'
+      },
+
+      // BRANCH B
+      B: {
+        id: 'B',
+        shortLabel: 'Branch B: Patch',
+        badge: 'BRANCH B • SILENT PATCH DEPLOYED',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        tag: 'T-24h before Board Meeting',
+        accent: 'from-rose-500 to-pink-600',
+        title: 'The Overnight Cliff',
+        description:
+          'You merge and deploy the deduplication fix late at night, thinking it\'s better to stop the bleeding immediately. The next morning, the live executive dashboard shows a sharp 14% cliff in active retention. Within ten minutes, the Head of Product pings you on Slack in all caps: "DID WE JUST LOSE 14% OF OUR USERS? THE BOARD DECK IS DUE TODAY."',
+        callout: {
+          icon: 'fa-solid fa-bell text-rose-400',
+          bg: 'bg-rose-500/10',
+          text: '<strong>Immediate Crisis:</strong> Multiple executives are now staring at the live BI dashboard. Whatever you say next will be repeated verbatim in the boardroom.'
+        },
+        meters: { trust: 40, ethics: 40, risk: 65 },
+        mapPos: { x: 230, y: 175 },
+        parent: 'start',
+        choices: [
+          {
+            label: 'Path B1',
+            title: 'Come clean immediately about the 4-month historical bug',
+            desc: 'Admit the silent patch and explain the true underlying retention trend.',
+            target: 'B1',
+            icon: 'fa-solid fa-circle-check'
+          },
+          {
+            label: 'Path B2',
+            title: 'Blame it on a "temporary third-party tracking outage"',
+            desc: 'Stall for time with a plausible technical excuse and promise a fix.',
+            target: 'B2',
+            icon: 'fa-solid fa-mask'
+          }
+        ]
+      },
+
+      // ENDING B1
+      B1: {
+        id: 'B1',
+        shortLabel: 'B1: Late Disclosure',
+        badge: 'ENDING B1 • LATE DISCLOSURE',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        tag: 'Honest Recovery • Damaged Trust',
+        accent: 'from-amber-400 to-orange-500',
+        endingType: 'neutral',
+        title: 'Late Disclosure / Damaged Trust',
+        description:
+          'You jump on a war-room call and explain the historical double-counting bug honestly. The leadership team is relieved that real users didn\'t churn overnight—but deeply frustrated that you pushed an unannounced production analytics change right before the board meeting without warning them.',
+        acmRef: 'ACM Code of Ethics 2.2 (Maintain high standards of professional competence) & 1.3 (Honesty)',
+        acmNote:
+          'Coming clean halted a potential cover-up, honoring truthfulness. However, acting unilaterally without change management undermined organizational trust.',
+        meters: { trust: 42, ethics: 72, risk: 58 },
+        mapPos: { x: 200, y: 345 },
+        parent: 'B'
+      },
+
+      // ENDING B2
+      B2: {
+        id: 'B2',
+        shortLabel: 'B2: Cover-up',
+        badge: 'ENDING B2 • ESCALATING COVER-UP',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        tag: 'Critical Breach • Severe Fallout',
+        accent: 'from-rose-600 to-red-700',
+        endingType: 'bad',
+        title: 'Escalating Cover-up',
+        description:
+          'You blame a third-party SDK outage and promise a backfill. The board accepts the story and closes Series B. Two months later, the finance team reconciles billing revenue against MAU and discovers the mismatch. A forensic audit traces the silent patch directly to your commit. You are terminated for cause, and the company faces investor lawsuits.',
+        acmRef: 'Severe Violation: ACM Code of Ethics 1.3 (Be honest and trustworthy) & 1.2 (Avoid harm)',
+        acmNote:
+          'Fabricating a technical explanation to conceal known data corruption turns an engineering mistake into intentional deception and potential securities fraud.',
+        meters: { trust: 5, ethics: 5, risk: 98 },
+        mapPos: { x: 270, y: 425 },
+        parent: 'B'
+      },
+
+      // BRANCH C
+      C: {
+        id: 'C',
+        shortLabel: 'Branch C: Counsel',
+        badge: 'BRANCH C • CONFIDENTIAL CONSULT',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        tag: 'T-40h before Board Meeting',
+        accent: 'from-emerald-500 to-blue-500',
+        title: 'Structured Guidance',
+        description:
+          'You book a confidential session with internal legal/ethics counsel and a trusted staff engineer. Counsel immediately reminds you of fiduciary duty and the ACM Code of Ethics—specifically Section 1.3 (Be honest and trustworthy). Together, you sketch out a structured impact audit showing that true user revenue wasn\'t affected, only the vanity retention metric.',
+        callout: {
+          icon: 'fa-solid fa-shield-halved text-emerald-400',
+          bg: 'bg-emerald-500/10',
+          text: '<strong>Key Insight:</strong> Revenue and core transaction volume are accurate. The bug only distorted <em>retention event counts</em>—meaning honest framing can save credibility.'
+        },
+        meters: { trust: 70, ethics: 85, risk: 30 },
+        mapPos: { x: 380, y: 175 },
+        parent: 'start',
+        choices: [
+          {
+            label: 'Path C1',
+            title: 'Present a full transparent report + remediation plan together',
+            desc: 'Walk leadership through the root cause, true baseline, and automated guardrail fix.',
+            target: 'C1',
+            icon: 'fa-solid fa-handshake'
+          },
+          {
+            label: 'Path C2',
+            title: 'Push to delay the board presentation by 2 days to finish the audit',
+            desc: 'Refuse to show partial numbers until every historical cohort is fully reconciled.',
+            target: 'C2',
+            icon: 'fa-solid fa-clock'
+          }
+        ]
+      },
+
+      // ENDING C1
+      C1: {
+        id: 'C1',
+        shortLabel: 'C1: Leadership',
+        badge: 'ENDING C1 • BEST OUTCOME',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        tag: 'Principled Leadership • High Trust',
+        accent: 'from-emerald-500 to-teal-400',
+        endingType: 'best',
+        title: 'Principled Leadership',
+        description:
+          'Backed by counsel, you present a clear, calm briefing to the CEO and CTO: the exact root cause, restated retention metrics alongside verified revenue, and a new CI/CD data-quality test suite. Leadership discloses the correction proactively in the board meeting. Investors commend the company\'s operational maturity and governance, closing the Series B round with confidence.',
+        acmRef: 'ACM Code of Ethics 1.3 (Honesty), 2.5 (Thorough evaluations) & 3.1 (Public good)',
+        acmNote:
+          'Pairing transparency with a concrete remediation plan demonstrates peak engineering leadership—protecting both stakeholder trust and the long-term health of the business.',
+        meters: { trust: 95, ethics: 98, risk: 15 },
+        mapPos: { x: 348, y: 345 },
+        parent: 'C'
+      },
+
+      // ENDING C2
+      C2: {
+        id: 'C2',
+        shortLabel: 'C2: Calc Delay',
+        badge: 'ENDING C2 • CALCULATED DELAY',
+        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        tag: 'Prudent • Mixed Reception',
+        accent: 'from-blue-500 to-indigo-500',
+        endingType: 'good-ish',
+        title: 'Calculated Delay / Mixed Reception',
+        description:
+          'You and counsel insist on postponing the board meeting by 48 hours to finish the full cohort audit. Executives are visibly stressed by the last-minute scheduling change, and investors initially wonder what went wrong. Once the audited report is delivered, the data is airtight and Series B proceeds—though some leaders wish you had briefed them earlier.',
+        acmRef: 'ACM Code of Ethics 2.1 (Strive to achieve high quality) & 2.5 (Thorough evaluations)',
+        acmNote:
+          'Prioritizing data accuracy over artificial deadlines prevented unverified claims from reaching the board, though earlier stakeholder communication could have reduced friction.',
+        meters: { trust: 72, ethics: 90, risk: 32 },
+        mapPos: { x: 416, y: 425 },
+        parent: 'C'
+      }
+    };
+
+    const TREE_EDGES = [
+      { from: 'start', to: 'A' },
+      { from: 'start', to: 'B' },
+      { from: 'start', to: 'C' },
+      { from: 'A', to: 'A1' },
+      { from: 'A', to: 'A2' },
+      { from: 'B', to: 'B1' },
+      { from: 'B', to: 'B2' },
+      { from: 'C', to: 'C1' },
+      { from: 'C', to: 'C2' }
+    ];
+
+    // App State
+    let historyStack = ['start'];
+    let visitedSet = new Set(['start']);
+
+    // DOM Elements
+    const nodeCard = document.getElementById('nodeCard');
+    const nodeAccent = document.getElementById('nodeAccent');
+    const nodeBadge = document.getElementById('nodeBadge');
+    const nodeTag = document.getElementById('nodeTag');
+    const nodeTitle = document.getElementById('nodeTitle');
+    const nodeDescription = document.getElementById('nodeDescription');
+    const nodeCallout = document.getElementById('nodeCallout');
+    const calloutIcon = document.getElementById('calloutIcon');
+    const calloutText = document.getElementById('calloutText');
+    const choicesContainer = document.getElementById('choicesContainer');
+    const endingPanel = document.getElementById('endingPanel');
+    const acmRef = document.getElementById('acmRef');
+    const acmNote = document.getElementById('acmNote');
+    const breadcrumbsEl = document.getElementById('breadcrumbs');
+    const visitedCountEl = document.getElementById('visitedCount');
+
+    const trustBar = document.getElementById('trustBar');
+    const trustVal = document.getElementById('trustVal');
+    const ethicsBar = document.getElementById('ethicsBar');
+    const ethicsVal = document.getElementById('ethicsVal');
+    const riskBar = document.getElementById('riskBar');
+    const riskVal = document.getElementById('riskVal');
+
+    const backBtn = document.getElementById('backBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const endingExploreBtn = document.getElementById('endingExploreBtn');
+    const endingBackBtn = document.getElementById('endingBackBtn');
+
+    const toggleMapBtn = document.getElementById('toggleMapBtn');
+    const mobileMapModal = document.getElementById('mobileMapModal');
+    const closeMobileMapBtn = document.getElementById('closeMobileMapBtn');
+
+    function getCurrentNodeId() {
+      return historyStack[historyStack.length - 1];
+    }
+
+    function navigateTo(nodeId, pushHistory = true) {
+      if (!TREE_DATA[nodeId]) return;
+      if (pushHistory && getCurrentNodeId() !== nodeId) {
+        historyStack.push(nodeId);
+      }
+      visitedSet.add(nodeId);
+      render();
+      mobileMapModal.classList.add('hidden');
+    }
+
+    function jumpToNodeFromMap(nodeId) {
+      // Rebuild a clean breadcrumb path from root to the selected node
+      const path = [];
+      let curr = nodeId;
+      while (curr) {
+        path.unshift(curr);
+        curr = TREE_DATA[curr].parent || null;
+      }
+      historyStack = path;
+      visitedSet.add(nodeId);
+      render();
+      mobileMapModal.classList.add('hidden');
+    }
+
+    function goBack() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        render();
+      }
+    }
+
+    function restart() {
+      historyStack = ['start'];
+      visitedSet = new Set(['start']);
+      render();
+    }
+
+    function render() {
+      const nodeId = getCurrentNodeId();
+      const node = TREE_DATA[nodeId];
+
+      // Trigger smooth card transition
+      nodeCard.classList.remove('node-transition');
+      void nodeCard.offsetWidth; // Force reflow
+      nodeCard.classList.add('node-transition');
+
+      // Update Accent & Badge
+      nodeAccent.className = `absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${node.accent}`;
+      nodeBadge.className = `inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium border ${node.badgeClass}`;
+      nodeBadge.innerHTML = `<i class="fa-solid ${node.choices ? 'fa-circle-dot' : 'fa-flag-checkered'}"></i><span>${node.badge}</span>`;
+      nodeTag.textContent = node.tag;
+
+      // Update Narrative
+      nodeTitle.textContent = node.title;
+      nodeDescription.textContent = node.description;
+
+      // Contextual Callout
+      if (node.callout) {
+        nodeCallout.classList.remove('hidden');
+        calloutIcon.className = `w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${node.callout.bg}`;
+        calloutIcon.innerHTML = `<i class="${node.callout.icon}"></i>`;
+        calloutText.innerHTML = node.callout.text;
+      } else {
+        nodeCallout.classList.add('hidden');
+      }
+
+      // Choices vs Ending
+      if (node.choices && node.choices.length > 0) {
+        endingPanel.classList.add('hidden');
+        choicesContainer.classList.remove('hidden');
+        choicesContainer.innerHTML = node.choices.map((c) => `
+          <button
+            onclick="navigateTo('${c.target}')"
+            class="group text-left w-full p-4 sm:p-5 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 hover:border-blue-500/50 transition-all duration-200 flex items-start gap-4 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+          >
+            <div class="w-10 h-10 rounded-lg bg-slate-900 group-hover:bg-blue-500/20 border border-slate-700 group-hover:border-blue-500/40 flex items-center justify-center shrink-0 transition">
+              <i class="${c.icon} text-blue-400 group-hover:text-blue-300 text-sm"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-400">${c.label}</span>
+                <i class="fa-solid fa-arrow-right text-slate-600 group-hover:text-blue-400 group-hover:translate-x-1 transition text-xs"></i>
+              </div>
+              <p class="font-semibold text-slate-100 group-hover:text-white text-sm sm:text-base leading-snug mb-1">${c.title}</p>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${c.desc}</p>
+            </div>
+          </button>
+        `).join('');
+      } else {
+        choicesContainer.classList.add('hidden');
+        endingPanel.classList.remove('hidden');
+        acmRef.textContent = node.acmRef;
+        acmNote.textContent = node.acmNote;
+      }
+
+      // Impact Meters
+      trustBar.style.width = `${node.meters.trust}%`;
+      trustVal.textContent = `${node.meters.trust}%`;
+      ethicsBar.style.width = `${node.meters.ethics}%`;
+      ethicsVal.textContent = `${node.meters.ethics}%`;
+      riskBar.style.width = `${node.meters.risk}%`;
+      riskVal.textContent = `${node.meters.risk}%`;
+
+      // Breadcrumbs
+      breadcrumbsEl.innerHTML = historyStack.map((id, idx) => {
+        const isLast = idx === historyStack.length - 1;
+        const label = TREE_DATA[id].shortLabel;
+        return `
+          <button
+            onclick="jumpToNodeFromMap('${id}')"
+            class="${isLast ? 'text-blue-300 font-semibold' : 'text-slate-400 hover:text-slate-200'} transition"
+          >${label}</button>
+          ${!isLast ? '<i class="fa-solid fa-chevron-right text-[9px] text-slate-600"></i>' : ''}
+        `;
+      }).join('');
+
+      // Back button state
+      backBtn.disabled = historyStack.length <= 1;
+      visitedCountEl.textContent = `${visitedSet.size} / ${Object.keys(TREE_DATA).length}`;
+
+      // Render both desktop & mobile SVG trees
+      renderSvgTree('treeEdges', 'treeNodes', nodeId);
+      renderSvgTree('treeEdgesMobile', 'treeNodesMobile', nodeId);
+    }
+
+    function renderSvgTree(edgesGroupId, nodesGroupId, activeId) {
+      const edgesG = document.getElementById(edgesGroupId);
+      const nodesG = document.getElementById(nodesGroupId);
+      if (!edgesG || !nodesG) return;
+
+      // Active path pairs for highlighting
+      const activePairs = new Set();
+      for (let i = 0; i < historyStack.length - 1; i++) {
+        activePairs.add(`${historyStack[i]}->${historyStack[i + 1]}`);
+      }
+
+      // Draw curved cubic Bezier edges
+      edgesG.innerHTML = TREE_EDGES.map(({ from, to }) => {
+        const p1 = TREE_DATA[from].mapPos;
+        const p2 = TREE_DATA[to].mapPos;
+        const midY = (p1.y + p2.y) / 2;
+        const isActive = activePairs.has(`${from}->${to}`);
+        const isVisited = visitedSet.has(from) && visitedSet.has(to);
+
+        const stroke = isActive ? '#3b82f6' : (isVisited ? '#475569' : '#1e293b');
+        const width = isActive ? 2.5 : 1.5;
+
+        return `<path d="M ${p1.x} ${p1.y + 18} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y - 18}"
+                      fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" />`;
+      }).join('');
+
+      // Draw clickable nodes
+      nodesG.innerHTML = Object.values(TREE_DATA).map((node) => {
+        const { x, y } = node.mapPos;
+        const isCurrent = node.id === activeId;
+        const isVisited = visitedSet.has(node.id);
+        const w = node.id === 'start' ? 116 : (node.endingType ? 88 : 96);
+        const h = 34;
+
+        let fill = '#0f172a';
+        let stroke = '#334155';
+        let textFill = '#94a3b8';
+
+        if (isCurrent) {
+          fill = '#1d4ed8';
+          stroke = '#93c5fd';
+          textFill = '#ffffff';
+        } else if (node.endingType === 'best') {
+          fill = isVisited ? '#065f46' : '#064e3b';
+          stroke = '#34d399';
+          textFill = '#d1fae5';
+        } else if (node.endingType === 'bad') {
+          fill = isVisited ? '#881337' : '#4c0519';
+          stroke = '#fb7185';
+          textFill = '#ffe4e6';
+        } else if (isVisited) {
+          fill = '#1e293b';
+          stroke = '#64748b';
+          textFill = '#e2e8f0';
+        }
+
+        const label = node.shortLabel.replace('Branch ', '');
+
+        return `
+          <g class="tree-node" onclick="jumpToNodeFromMap('${node.id}')" transform="translate(${x - w / 2}, ${y - h / 2})">
+            <rect width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 2 : 1.25}" />
+            <text x="${w / 2}" y="${h / 2 + 4}" text-anchor="middle" fill="${textFill}"
+                  font-family="Inter, sans-serif" font-size="10.5" font-weight="${isCurrent ? '700' : '500'}">
+              ${label}
+            </text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    // Event Listeners
+    backBtn.addEventListener('click', goBack);
+    endingBackBtn.addEventListener('click', goBack);
+    restartBtn.addEventListener('click', restart);
+    endingExploreBtn.addEventListener('click', () => {
+      if (window.innerWidth < 1024) {
+        mobileMapModal.classList.remove('hidden');
+      } else {
+        jumpToNodeFromMap('start');
+      }
+    });
+
+    toggleMapBtn.addEventListener('click', () => {
+      mobileMapModal.classList.remove('hidden');
+    });
+    closeMobileMapBtn.addEventListener('click', () => {
+      mobileMapModal.classList.add('hidden');
+    });
+    mobileMapModal.addEventListener('click', (e) => {
+      if (e.target === mobileMapModal) {
+        mobileMapModal.classList.add('hidden');
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
